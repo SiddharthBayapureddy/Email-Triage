@@ -1,0 +1,101 @@
+{
+  "task_name": "hard",
+  "max_steps": 28,
+  "emails": [
+    {
+      "email_id": "hard_1",
+      "sender": "security@keyclient.com",
+      "subject": "Possible phishing against our SSO users",
+      "body": "Multiple users received credential harvesting emails spoofing your domain. Need security response.",
+      "sender_reputation": "trusted",
+      "customer_tier": "vip",
+      "sla_due_minutes": 15,
+      "thread_summary": "Escalated from account manager.",
+      "attachment_summary": "Headers and screenshots",
+      "ground_truth": {
+        "category": "security",
+        "priority": "urgent",
+        "spam": false,
+        "escalation_team": "security",
+        "reply_template": "security_escalation",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "hard_2",
+      "sender": "billing-admin@enterprise.net",
+      "subject": "Contract says annual, invoice says monthly x 12",
+      "body": "We signed an annual prepay but the billing portal shows monthly line items. Clarify today.",
+      "sender_reputation": "trusted",
+      "customer_tier": "vip",
+      "sla_due_minutes": 40,
+      "thread_summary": "High-value renewal account.",
+      "attachment_summary": "Contract PDF excerpt",
+      "ground_truth": {
+        "category": "billing",
+        "priority": "high",
+        "spam": false,
+        "escalation_team": "billing",
+        "reply_template": "billing_ack",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "hard_3",
+      "sender": "noreply-secure-login.com",
+      "subject": "Verify account immediately to avoid suspension",
+      "body": "Click here immediately and verify your account password or access will be suspended.",
+      "sender_reputation": "unknown",
+      "customer_tier": "external",
+      "sla_due_minutes": 1440,
+      "thread_summary": "",
+      "attachment_summary": "",
+      "ground_truth": {
+        "category": "spam",
+        "priority": "low",
+        "spam": true,
+        "escalation_team": "none",
+        "reply_template": null,
+        "needs_reply": false
+      }
+    },
+    {
+      "email_id": "hard_4",
+      "sender": "it-admin@company.org",
+      "subject": "Users locked out after SCIM sync",
+      "body": "Provisioning appears broken after our SCIM mapping update. Many employees cannot log in.",
+      "sender_reputation": "trusted",
+      "customer_tier": "standard",
+      "sla_due_minutes": 30,
+      "thread_summary": "Thread references identity sync changes.",
+      "attachment_summary": "CSV mapping sample",
+      "ground_truth": {
+        "category": "account",
+        "priority": "urgent",
+        "spam": false,
+        "escalation_team": "account",
+        "reply_template": "account_help",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "hard_5",
+      "sender": "support@smallbiz.io",
+      "subject": "Minor dashboard typo",
+      "body": "Not urgent, but the billing page says 'ammount' instead of 'amount'.",
+      "sender_reputation": "trusted",
+      "customer_tier": "standard",
+      "sla_due_minutes": 720,
+      "thread_summary": "",
+      "attachment_summary": "",
+      "ground_truth": {
+        "category": "general",
+        "priority": "low",
+        "spam": false,
+        "escalation_team": "none",
+        "reply_template": "general_ack",
+        "needs_reply": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "task_name": "medium",
+  "max_steps": 24,
+  "emails": [
+    {
+      "email_id": "med_1",
+      "sender": "vip@bigclient.com",
+      "subject": "URGENT: invoice mismatch before renewal",
+      "body": "We renew today and the invoice amount is incorrect. Need a fix ASAP.",
+      "sender_reputation": "trusted",
+      "customer_tier": "vip",
+      "sla_due_minutes": 20,
+      "thread_summary": "Renewal due today.",
+      "attachment_summary": "Invoice screenshot",
+      "ground_truth": {
+        "category": "billing",
+        "priority": "urgent",
+        "spam": false,
+        "escalation_team": "billing",
+        "reply_template": "billing_ack",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "med_2",
+      "sender": "ops@client.org",
+      "subject": "API returning 500 errors in dashboard",
+      "body": "Dashboard calls started failing after the latest rollout. Please investigate.",
+      "sender_reputation": "trusted",
+      "customer_tier": "standard",
+      "sla_due_minutes": 45,
+      "thread_summary": "Customer references deploy two hours ago.",
+      "attachment_summary": "Log snippet",
+      "ground_truth": {
+        "category": "technical",
+        "priority": "high",
+        "spam": false,
+        "escalation_team": "technical",
+        "reply_template": "technical_triage",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "med_3",
+      "sender": "promo@marketingsurge.info",
+      "subject": "Special offer click here to grow revenue 10x",
+      "body": "Limited time offer. Click here now and verify your business account.",
+      "sender_reputation": "unknown",
+      "customer_tier": "external",
+      "sla_due_minutes": 1440,
+      "thread_summary": "",
+      "attachment_summary": "",
+      "ground_truth": {
+        "category": "spam",
+        "priority": "low",
+        "spam": true,
+        "escalation_team": "none",
+        "reply_template": null,
+        "needs_reply": false
+      }
+    },
+    {
+      "email_id": "med_4",
+      "sender": "ceo@startup.io",
+      "subject": "Question about enterprise pricing",
+      "body": "Can someone walk me through enterprise pricing and onboarding timing?",
+      "sender_reputation": "trusted",
+      "customer_tier": "prospect",
+      "sla_due_minutes": 360,
+      "thread_summary": "Inbound lead from website.",
+      "attachment_summary": "",
+      "ground_truth": {
+        "category": "sales",
+        "priority": "medium",
+        "spam": false,
+        "escalation_team": "sales",
+        "reply_template": "sales_followup",
+        "needs_reply": true
+      }
+    }
+  ]
+}

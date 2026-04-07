@@ -1,0 +1,63 @@
+{
+  "task_name": "easy",
+  "max_steps": 20,
+  "emails": [
+    {
+      "email_id": "easy_1",
+      "sender": "billing@shopco.com",
+      "subject": "Refund request for duplicate charge",
+      "body": "I was charged twice for order #9182. Please refund the second charge.",
+      "sender_reputation": "trusted",
+      "customer_tier": "standard",
+      "sla_due_minutes": 90,
+      "thread_summary": "First contact from customer.",
+      "attachment_summary": "Receipt PDF",
+      "ground_truth": {
+        "category": "billing",
+        "priority": "high",
+        "spam": false,
+        "escalation_team": "billing",
+        "reply_template": "billing_ack",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "easy_2",
+      "sender": "alerts@fakesweepstakes.biz",
+      "subject": "Limited time offer claim your crypto prize",
+      "body": "Click here immediately to claim your guaranteed crypto payout.",
+      "sender_reputation": "unknown",
+      "customer_tier": "external",
+      "sla_due_minutes": 1440,
+      "thread_summary": "",
+      "attachment_summary": "",
+      "ground_truth": {
+        "category": "spam",
+        "priority": "low",
+        "spam": true,
+        "escalation_team": "none",
+        "reply_template": null,
+        "needs_reply": false
+      }
+    },
+    {
+      "email_id": "easy_3",
+      "sender": "user@domain.com",
+      "subject": "Unable to log in after password reset",
+      "body": "After resetting my password I still cannot log into my account.",
+      "sender_reputation": "trusted",
+      "customer_tier": "standard",
+      "sla_due_minutes": 180,
+      "thread_summary": "Password reset email already sent.",
+      "attachment_summary": "",
+      "ground_truth": {
+        "category": "account",
+        "priority": "medium",
+        "spam": false,
+        "escalation_team": "account",
+        "reply_template": "account_help",
+        "needs_reply": true
+      }
+    }
+  ]
+}

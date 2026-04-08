@@ -14,11 +14,15 @@ from email_triage_env.server.task_loader import list_task_names
 
 load_dotenv()
 
-API_KEY = os.getenv("HF_TOKEN") or os.getenv("OPENAI_API_KEY") or os.getenv("API_KEY")
+HF_TOKEN = os.getenv("HF_TOKEN")
+API_KEY = HF_TOKEN or os.getenv("OPENAI_API_KEY") or os.getenv("API_KEY")
+
 API_BASE_URL = os.getenv("API_BASE_URL", "https://router.huggingface.co/v1")
 MODEL_NAME = os.getenv("MODEL_NAME", "Qwen/Qwen2.5-72B-Instruct")
+
 BASE_URL = os.getenv("BASE_URL")
-IMAGE_NAME = os.getenv("IMAGE_NAME", "email-triage-openenv:latest")
+LOCAL_IMAGE_NAME = os.getenv("LOCAL_IMAGE_NAME")
+
 BENCHMARK = "email_triage_openenv"
 TASKS = [task.strip() for task in os.getenv("TASKS", "easy,medium,hard").split(",") if task.strip()]
 AVAILABLE_TASKS = list_task_names()
@@ -44,8 +48,14 @@ SYSTEM_PROMPT = textwrap.dedent(
 ).strip()
 
 ALLOWED_ACTIONS = {
-    "open_email", "classify_email", "set_priority", "mark_spam",
-    "escalate", "draft_reply", "archive", "finish",
+    "open_email",
+    "classify_email",
+    "set_priority",
+    "mark_spam",
+    "escalate",
+    "draft_reply",
+    "archive",
+    "finish",
 }
 
 
@@ -173,12 +183,15 @@ def _build_prompt(step: int, observation: Dict[str, Any], history: List[Dict[str
 def _validate_action(data: Dict[str, Any], observation: Dict[str, Any]) -> bool:
     if not isinstance(data, dict):
         return False
+
     action_type = data.get("action_type")
     if action_type not in ALLOWED_ACTIONS:
         return False
+
     valid_ids = {email["email_id"] for email in observation.get("inbox_snapshot", [])}
     if action_type != "finish" and data.get("email_id") not in valid_ids:
         return False
+
     if action_type == "classify_email" and not data.get("category"):
         return False
     if action_type == "set_priority" and not data.get("priority"):
@@ -189,13 +202,20 @@ def _validate_action(data: Dict[str, Any], observation: Dict[str, Any]) -> bool:
         return False
     if action_type == "draft_reply" and not data.get("reply_template_id"):
         return False
+
     return True
 
 
-def _get_model_action(client: Optional[OpenAI], step: int, observation: Dict[str, Any], history: List[Dict[str, Any]]) -> Dict[str, Any]:
+def _get_model_action(
+    client: Optional[OpenAI],
+    step: int,
+    observation: Dict[str, Any],
+    history: List[Dict[str, Any]],
+) -> Dict[str, Any]:
     heuristic = _heuristic_action(observation)
     if client is None:
         return heuristic
+
     try:
         completion = client.chat.completions.create(
             model=MODEL_NAME,
@@ -218,7 +238,9 @@ def _get_model_action(client: Optional[OpenAI], step: int, observation: Dict[str
 async def _connect_env() -> EmailTriageEnv:
     if BASE_URL:
         return EmailTriageEnv(BASE_URL)
-    return await EmailTriageEnv.from_docker_image(IMAGE_NAME)
+    if LOCAL_IMAGE_NAME:
+        return await EmailTriageEnv.from_docker_image(LOCAL_IMAGE_NAME)
+    raise ValueError("Set BASE_URL or LOCAL_IMAGE_NAME")
 
 
 async def run_task(task_name: str, client: Optional[OpenAI]) -> None:
@@ -232,26 +254,45 @@ async def run_task(task_name: str, client: Optional[OpenAI]) -> None:
     log_start(task=task_name, env=BENCHMARK, model=MODEL_NAME)
     try:
         result = await env.reset(task_name=task_name)
+
         for step in range(1, MAX_STEPS + 1):
             if result.done:
                 break
+
             observation = result.observation.__dict__
             action_dict = _get_model_action(client, step, observation, history)
             action = EmailTriageAction(**action_dict)
+
             result = await env.step(action)
             rewards.append(result.reward)
             steps_taken = step
+
             action_str = json.dumps(action_dict, ensure_ascii=False, separators=(",", ":"))
-            log_step(step=step, action=action_str, reward=result.reward, done=result.done, error=result.observation.last_action_error)
-            history.append({
-                "step": step,
-                "action": action_dict,
-                "reward": result.reward,
-                "done": result.done,
-                "error": result.observation.last_action_error,
-            })
+            log_step(
+                step=step,
+                action=action_str,
+                reward=result.reward,
+                done=result.done,
+                error=result.observation.last_action_error,
+            )
+
+            history.append(
+                {
+                    "step": step,
+                    "action": action_dict,
+                    "reward": result.reward,
+                    "done": result.done,
+                    "error": result.observation.last_action_error,
+                }
+            )
+
             if result.done:
-                score = float(result.info.get("final_score", result.observation.progress_summary.get("final_score", 0.0)))
+                score = float(
+                    result.info.get(
+                        "final_score",
+                        result.observation.progress_summary.get("final_score", 0.0),
+                    )
+                )
                 success = score >= 0.65
                 break
 
@@ -260,8 +301,19 @@ async def run_task(task_name: str, client: Optional[OpenAI]) -> None:
             result = await env.step(finish)
             rewards.append(result.reward)
             steps_taken += 1
-            log_step(step=steps_taken, action='{"action_type":"finish"}', reward=result.reward, done=result.done, error=result.observation.last_action_error)
-            score = float(result.info.get("final_score", result.observation.progress_summary.get("final_score", 0.0)))
+            log_step(
+                step=steps_taken,
+                action='{"action_type":"finish"}',
+                reward=result.reward,
+                done=result.done,
+                error=result.observation.last_action_error,
+            )
+            score = float(
+                result.info.get(
+                    "final_score",
+                    result.observation.progress_summary.get("final_score", 0.0),
+                )
+            )
             success = score >= 0.65
     finally:
         await env.close()
@@ -270,6 +322,7 @@ async def run_task(task_name: str, client: Optional[OpenAI]) -> None:
 
 async def main() -> None:
     client = OpenAI(base_url=API_BASE_URL, api_key=API_KEY) if API_KEY else None
+
     for task_name in TASKS:
         if task_name not in AVAILABLE_TASKS:
             raise ValueError(f"Unknown task '{task_name}'. Available tasks: {AVAILABLE_TASKS}")

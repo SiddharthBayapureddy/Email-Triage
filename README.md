@@ -6,7 +6,6 @@ colorTo: indigo
 sdk: docker
 app_port: 8000
 pinned: false
-app_port: 8000
 base_path: /web
 tags:
   - openenv

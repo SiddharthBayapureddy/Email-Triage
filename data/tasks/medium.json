@@ -1,6 +1,6 @@
 {
   "task_name": "medium",
-  "max_steps": 24,
+  "max_steps": 32,
   "emails": [
     {
       "email_id": "med_1",
@@ -75,6 +75,44 @@
         "spam": false,
         "escalation_team": "sales",
         "reply_template": "sales_followup",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "med_5",
+      "sender": "warehouse@buyer.co",
+      "subject": "Replacement shipment still not delivered",
+      "body": "Tracking shows customs hold and the replacement device is needed for tomorrow\u2019s launch.",
+      "sender_reputation": "trusted",
+      "customer_tier": "vip",
+      "sla_due_minutes": 120,
+      "thread_summary": "Second follow-up on replacement.",
+      "attachment_summary": "Carrier tracking export",
+      "ground_truth": {
+        "category": "shipping",
+        "priority": "high",
+        "spam": false,
+        "escalation_team": "technical",
+        "reply_template": "shipping_update",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "med_6",
+      "sender": "pm@client.app",
+      "subject": "Minor typo in audit export",
+      "body": "Not urgent, but the audit export says 'ammount' instead of 'amount'.",
+      "sender_reputation": "trusted",
+      "customer_tier": "standard",
+      "sla_due_minutes": 1440,
+      "thread_summary": "",
+      "attachment_summary": "Screenshot",
+      "ground_truth": {
+        "category": "general",
+        "priority": "low",
+        "spam": false,
+        "escalation_team": "none",
+        "reply_template": "general_ack",
         "needs_reply": true
       }
     }

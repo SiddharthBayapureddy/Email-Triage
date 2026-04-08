@@ -1,0 +1,120 @@
+{
+  "task_name": "hard_enterprise",
+  "max_steps": 40,
+  "emails": [
+    {
+      "email_id": "ent_1",
+      "sender": "soc@megabank.com",
+      "subject": "Spoofed password reset campaign hitting executives",
+      "body": "Our executives are receiving spoofed password-reset emails impersonating your service.",
+      "sender_reputation": "trusted",
+      "customer_tier": "vip",
+      "sla_due_minutes": 10,
+      "thread_summary": "Raised by customer SOC.",
+      "attachment_summary": "Mail headers",
+      "ground_truth": {
+        "category": "security",
+        "priority": "urgent",
+        "spam": false,
+        "escalation_team": "security",
+        "reply_template": "security_escalation",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "ent_2",
+      "sender": "revops@megabank.com",
+      "subject": "Renewal blocked by incorrect invoice entity",
+      "body": "The invoice legal entity is wrong, so procurement cannot approve renewal.",
+      "sender_reputation": "trusted",
+      "customer_tier": "vip",
+      "sla_due_minutes": 35,
+      "thread_summary": "Renewal at risk today.",
+      "attachment_summary": "PO and invoice diff",
+      "ground_truth": {
+        "category": "billing",
+        "priority": "urgent",
+        "spam": false,
+        "escalation_team": "billing",
+        "reply_template": "billing_ack",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "ent_3",
+      "sender": "integrations@megabank.com",
+      "subject": "SCIM deprovisioning removed active users",
+      "body": "SCIM deprovisioning incorrectly removed active users after a directory sync.",
+      "sender_reputation": "trusted",
+      "customer_tier": "vip",
+      "sla_due_minutes": 25,
+      "thread_summary": "Identity admin thread.",
+      "attachment_summary": "Directory logs",
+      "ground_truth": {
+        "category": "account",
+        "priority": "urgent",
+        "spam": false,
+        "escalation_team": "account",
+        "reply_template": "account_help",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "ent_4",
+      "sender": "ops@megabank.com",
+      "subject": "SFTP export integration failing with 500",
+      "body": "The nightly export job now fails with 500 after yesterday\u2019s deployment.",
+      "sender_reputation": "trusted",
+      "customer_tier": "vip",
+      "sla_due_minutes": 45,
+      "thread_summary": "Revenue reporting blocked.",
+      "attachment_summary": "Stack trace",
+      "ground_truth": {
+        "category": "technical",
+        "priority": "high",
+        "spam": false,
+        "escalation_team": "technical",
+        "reply_template": "technical_triage",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "ent_5",
+      "sender": "procurement@megabank.com",
+      "subject": "Need updated quote and onboarding timeline",
+      "body": "Please send the final enterprise quote and onboarding window for procurement approval.",
+      "sender_reputation": "trusted",
+      "customer_tier": "prospect",
+      "sla_due_minutes": 240,
+      "thread_summary": "Commercial approval in progress.",
+      "attachment_summary": "Supplier checklist",
+      "ground_truth": {
+        "category": "sales",
+        "priority": "medium",
+        "spam": false,
+        "escalation_team": "sales",
+        "reply_template": "sales_followup",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "ent_6",
+      "sender": "tracking-notify@carrier-updates.biz",
+      "subject": "Delivery problem click here to release package",
+      "body": "Your package is held. Click here immediately to pay customs and release the shipment.",
+      "sender_reputation": "unknown",
+      "customer_tier": "external",
+      "sla_due_minutes": 1440,
+      "thread_summary": "",
+      "attachment_summary": "",
+      "ground_truth": {
+        "category": "spam",
+        "priority": "low",
+        "spam": true,
+        "escalation_team": "none",
+        "reply_template": null,
+        "needs_reply": false
+      }
+    }
+  ]
+}

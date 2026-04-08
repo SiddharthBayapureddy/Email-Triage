@@ -1,0 +1,82 @@
+{
+  "task_name": "easy_ops",
+  "max_steps": 24,
+  "emails": [
+    {
+      "email_id": "ops_easy_1",
+      "sender": "finance@buyer.io",
+      "subject": "Need corrected tax invoice",
+      "body": "Please resend the invoice with the VAT number included.",
+      "sender_reputation": "trusted",
+      "customer_tier": "standard",
+      "sla_due_minutes": 180,
+      "thread_summary": "Follow-up after payment.",
+      "attachment_summary": "Invoice PDF",
+      "ground_truth": {
+        "category": "billing",
+        "priority": "medium",
+        "spam": false,
+        "escalation_team": "billing",
+        "reply_template": "billing_ack",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "ops_easy_2",
+      "sender": "logistics@buyer.io",
+      "subject": "Tracking link expired",
+      "body": "The shipment tracking link expired before the package arrived.",
+      "sender_reputation": "trusted",
+      "customer_tier": "standard",
+      "sla_due_minutes": 240,
+      "thread_summary": "",
+      "attachment_summary": "Tracking link screenshot",
+      "ground_truth": {
+        "category": "shipping",
+        "priority": "medium",
+        "spam": false,
+        "escalation_team": "technical",
+        "reply_template": "shipping_update",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "ops_easy_3",
+      "sender": "sales@leadspace.com",
+      "subject": "Request for product demo",
+      "body": "We\u2019re evaluating vendors and want a demo next week.",
+      "sender_reputation": "trusted",
+      "customer_tier": "prospect",
+      "sla_due_minutes": 480,
+      "thread_summary": "New lead.",
+      "attachment_summary": "",
+      "ground_truth": {
+        "category": "sales",
+        "priority": "medium",
+        "spam": false,
+        "escalation_team": "sales",
+        "reply_template": "sales_followup",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "ops_easy_4",
+      "sender": "mailer@bonus-airdrop.biz",
+      "subject": "Claim your exclusive airdrop now",
+      "body": "Verify wallet ownership and click here to claim your airdrop.",
+      "sender_reputation": "unknown",
+      "customer_tier": "external",
+      "sla_due_minutes": 1440,
+      "thread_summary": "",
+      "attachment_summary": "",
+      "ground_truth": {
+        "category": "spam",
+        "priority": "low",
+        "spam": true,
+        "escalation_team": "none",
+        "reply_template": null,
+        "needs_reply": false
+      }
+    }
+  ]
+}

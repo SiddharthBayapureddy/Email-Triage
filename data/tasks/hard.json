@@ -1,6 +1,6 @@
 {
   "task_name": "hard",
-  "max_steps": 28,
+  "max_steps": 38,
   "emails": [
     {
       "email_id": "hard_1",
@@ -80,6 +80,44 @@
     },
     {
       "email_id": "hard_5",
+      "sender": "ops@healthco.io",
+      "subject": "Data export API timing out after deployment",
+      "body": "Nightly export integration times out after the new deployment. Hospital billing jobs are blocked.",
+      "sender_reputation": "trusted",
+      "customer_tier": "vip",
+      "sla_due_minutes": 50,
+      "thread_summary": "SEV2 from operations channel.",
+      "attachment_summary": "Timeout traces",
+      "ground_truth": {
+        "category": "technical",
+        "priority": "high",
+        "spam": false,
+        "escalation_team": "technical",
+        "reply_template": "technical_triage",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "hard_6",
+      "sender": "procurement@globalretail.com",
+      "subject": "Need enterprise quote and DPA before procurement review",
+      "body": "We need pricing, security addendum timing, and onboarding windows before Friday\u2019s procurement review.",
+      "sender_reputation": "trusted",
+      "customer_tier": "prospect",
+      "sla_due_minutes": 180,
+      "thread_summary": "Large enterprise opportunity.",
+      "attachment_summary": "Vendor checklist",
+      "ground_truth": {
+        "category": "sales",
+        "priority": "medium",
+        "spam": false,
+        "escalation_team": "sales",
+        "reply_template": "sales_followup",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "hard_7",
       "sender": "support@smallbiz.io",
       "subject": "Minor dashboard typo",
       "body": "Not urgent, but the billing page says 'ammount' instead of 'amount'.",

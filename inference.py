@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 from email_triage_env import EmailTriageAction, EmailTriageEnv
+from email_triage_env.server.task_loader import list_task_names
 
 load_dotenv()
 
@@ -19,9 +20,9 @@ MODEL_NAME = os.getenv("MODEL_NAME", "Qwen/Qwen2.5-72B-Instruct")
 BASE_URL = os.getenv("BASE_URL")
 IMAGE_NAME = os.getenv("IMAGE_NAME", "email-triage-openenv:latest")
 BENCHMARK = "email_triage_openenv"
-TASKS = ["easy", "medium", "hard"]
-MAX_STEPS = 24
-
+TASKS = [task.strip() for task in os.getenv("TASKS", "easy,medium,hard").split(",") if task.strip()]
+AVAILABLE_TASKS = list_task_names()
+MAX_STEPS = int(os.getenv("MAX_STEPS", "36"))
 
 SYSTEM_PROMPT = textwrap.dedent(
     """
@@ -37,17 +38,15 @@ SYSTEM_PROMPT = textwrap.dedent(
     - archive
     - finish
 
-    Prefer structured progress:
-    1. Open an unprocessed email
-    2. Classify it
-    3. Set priority
-    4. Mark spam if obvious
-    5. Escalate only if needed
-    6. Draft a reply template if needed
-    7. Archive low-risk finished emails
-    8. Finish only when inbox triage is sufficiently complete
+    Always open an email before classifying, prioritizing, escalating, replying, or archiving.
+    Prefer completing triage for the currently opened email before moving on.
     """
 ).strip()
+
+ALLOWED_ACTIONS = {
+    "open_email", "classify_email", "set_priority", "mark_spam",
+    "escalate", "draft_reply", "archive", "finish",
+}
 
 
 def log_start(task: str, env: str, model: str) -> None:
@@ -83,40 +82,51 @@ def _heuristic_action(observation: Dict[str, Any]) -> Dict[str, Any]:
     text = f"{subject} {body}"
 
     if current.get("predicted_category") is None:
-        if "invoice" in text or "charged" in text or "billing" in text or "refund" in text:
+        if any(token in text for token in ["invoice", "charged", "billing", "refund", "contract", "tax"]):
             category = "billing"
-        elif "password" in text or "login" in text or "locked" in text:
+        elif any(token in text for token in ["password", "login", "locked out", "scim", "provisioning", "account"]):
             category = "account"
-        elif "bug" in text or "error" in text or "cannot access" in text or "crash" in text:
+        elif any(token in text for token in ["500 error", "api", "bug", "crash", "latency", "integration", "deployment"]):
             category = "technical"
-        elif "phishing" in text or "security" in text or "verify account immediately" in text:
+        elif any(token in text for token in ["shipment", "tracking", "delivery", "customs", "carrier", "replacement"]):
+            category = "shipping"
+        elif any(token in text for token in ["pricing", "quote", "procurement", "trial", "demo", "enterprise plan"]):
+            category = "sales"
+        elif any(token in text for token in ["phishing", "security", "spoof", "verify account immediately", "credential"]):
             category = "security"
-        elif "discount" in text or "special offer" in text or "crypto" in text:
+        elif any(token in text for token in ["limited time offer", "crypto", "click here", "prize", "sweepstakes"]):
             category = "spam"
         else:
             category = "general"
         return {"action_type": "classify_email", "email_id": email_id, "category": category}
 
     if current.get("predicted_priority") is None:
-        if current.get("sla_due_minutes", 9999) <= 30 or "urgent" in text or "asap" in text:
+        if current.get("sla_due_minutes", 9999) <= 25 or "urgent" in text or "sev1" in text or "asap" in text:
             priority = "urgent"
-        elif current.get("sla_due_minutes", 9999) <= 120 or current.get("customer_tier") == "vip":
+        elif current.get("sla_due_minutes", 9999) <= 90 or current.get("customer_tier") == "vip":
             priority = "high"
-        elif "whenever" in text or "curious" in text:
+        elif any(token in text for token in ["minor", "when convenient", "typo", "newsletter"]):
             priority = "low"
         else:
             priority = "medium"
         return {"action_type": "set_priority", "email_id": email_id, "priority": priority}
 
-    if current.get("predicted_spam") is None and (
-        "limited time offer" in text or "crypto" in text or "click here" in text
-    ):
-        return {"action_type": "mark_spam", "email_id": email_id, "spam_flag": True}
+    if current.get("predicted_spam") is None and current.get("predicted_category") in {"spam", "security"}:
+        spam_like = any(token in text for token in ["click here", "prize", "verify account immediately", "crypto", "guaranteed"])
+        return {"action_type": "mark_spam", "email_id": email_id, "spam_flag": spam_like}
 
     if current.get("predicted_team") is None:
         cat = current.get("predicted_category")
-        if cat in {"billing", "account", "technical", "security", "sales"}:
-            return {"action_type": "escalate", "email_id": email_id, "escalation_team": cat}
+        team_map = {
+            "billing": "billing",
+            "account": "account",
+            "technical": "technical",
+            "security": "security",
+            "sales": "sales",
+            "shipping": "technical",
+        }
+        if cat in team_map:
+            return {"action_type": "escalate", "email_id": email_id, "escalation_team": team_map[cat]}
 
     if current.get("predicted_reply_template") is None and current.get("predicted_category") != "spam":
         template_map = {
@@ -126,6 +136,7 @@ def _heuristic_action(observation: Dict[str, Any]) -> Dict[str, Any]:
             "security": "security_escalation",
             "general": "general_ack",
             "sales": "sales_followup",
+            "shipping": "shipping_update",
         }
         template = template_map.get(current.get("predicted_category"))
         if template:
@@ -159,11 +170,32 @@ def _build_prompt(step: int, observation: Dict[str, Any], history: List[Dict[str
     ).strip()
 
 
+def _validate_action(data: Dict[str, Any], observation: Dict[str, Any]) -> bool:
+    if not isinstance(data, dict):
+        return False
+    action_type = data.get("action_type")
+    if action_type not in ALLOWED_ACTIONS:
+        return False
+    valid_ids = {email["email_id"] for email in observation.get("inbox_snapshot", [])}
+    if action_type != "finish" and data.get("email_id") not in valid_ids:
+        return False
+    if action_type == "classify_email" and not data.get("category"):
+        return False
+    if action_type == "set_priority" and not data.get("priority"):
+        return False
+    if action_type == "mark_spam" and "spam_flag" not in data:
+        return False
+    if action_type == "escalate" and not data.get("escalation_team"):
+        return False
+    if action_type == "draft_reply" and not data.get("reply_template_id"):
+        return False
+    return True
+
+
 def _get_model_action(client: Optional[OpenAI], step: int, observation: Dict[str, Any], history: List[Dict[str, Any]]) -> Dict[str, Any]:
     heuristic = _heuristic_action(observation)
     if client is None:
         return heuristic
-
     try:
         completion = client.chat.completions.create(
             model=MODEL_NAME,
@@ -176,7 +208,7 @@ def _get_model_action(client: Optional[OpenAI], step: int, observation: Dict[str
         )
         text = (completion.choices[0].message.content or "").strip()
         data = json.loads(text)
-        if "action_type" not in data:
+        if not _validate_action(data, observation):
             return heuristic
         return data
     except Exception:
@@ -198,43 +230,29 @@ async def run_task(task_name: str, client: Optional[OpenAI]) -> None:
     success = False
 
     log_start(task=task_name, env=BENCHMARK, model=MODEL_NAME)
-
     try:
         result = await env.reset(task_name=task_name)
         for step in range(1, MAX_STEPS + 1):
             if result.done:
                 break
-
             observation = result.observation.__dict__
             action_dict = _get_model_action(client, step, observation, history)
             action = EmailTriageAction(**action_dict)
-
             result = await env.step(action)
             rewards.append(result.reward)
             steps_taken = step
-
             action_str = json.dumps(action_dict, ensure_ascii=False, separators=(",", ":"))
-            log_step(
-                step=step,
-                action=action_str,
-                reward=result.reward,
-                done=result.done,
-                error=result.observation.last_action_error,
-            )
-
-            history.append(
-                {
-                    "step": step,
-                    "action": action_dict,
-                    "reward": result.reward,
-                    "done": result.done,
-                    "error": result.observation.last_action_error,
-                }
-            )
-
+            log_step(step=step, action=action_str, reward=result.reward, done=result.done, error=result.observation.last_action_error)
+            history.append({
+                "step": step,
+                "action": action_dict,
+                "reward": result.reward,
+                "done": result.done,
+                "error": result.observation.last_action_error,
+            })
             if result.done:
                 score = float(result.info.get("final_score", result.observation.progress_summary.get("final_score", 0.0)))
-                success = score >= 0.6
+                success = score >= 0.65
                 break
 
         if not result.done:
@@ -242,16 +260,9 @@ async def run_task(task_name: str, client: Optional[OpenAI]) -> None:
             result = await env.step(finish)
             rewards.append(result.reward)
             steps_taken += 1
-            log_step(
-                step=steps_taken,
-                action='{"action_type":"finish"}',
-                reward=result.reward,
-                done=result.done,
-                error=result.observation.last_action_error,
-            )
+            log_step(step=steps_taken, action='{"action_type":"finish"}', reward=result.reward, done=result.done, error=result.observation.last_action_error)
             score = float(result.info.get("final_score", result.observation.progress_summary.get("final_score", 0.0)))
-            success = score >= 0.6
-
+            success = score >= 0.65
     finally:
         await env.close()
         log_end(success=success, steps=steps_taken, score=score, rewards=rewards)
@@ -260,6 +271,8 @@ async def run_task(task_name: str, client: Optional[OpenAI]) -> None:
 async def main() -> None:
     client = OpenAI(base_url=API_BASE_URL, api_key=API_KEY) if API_KEY else None
     for task_name in TASKS:
+        if task_name not in AVAILABLE_TASKS:
+            raise ValueError(f"Unknown task '{task_name}'. Available tasks: {AVAILABLE_TASKS}")
         await run_task(task_name, client)
 
 

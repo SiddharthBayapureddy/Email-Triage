@@ -1,6 +1,67 @@
 spec_version: 1
-name: email-triage
+name: email-triage-openenv
 type: space
 runtime: fastapi
 app: email_triage_env.server.app:app
 port: 8000
+
+description: >
+  A structured email triage environment for agent evaluation. The agent reads a
+  simulated inbox and performs classification, prioritization, spam detection,
+  escalation, reply selection, archiving, and task completion.
+
+tasks:
+  - id: easy
+    difficulty: easy
+    description: Basic support, spam, account, shipping, and general inbox triage.
+  - id: medium
+    difficulty: medium
+    description: Mixed operational inbox with routing, replies, and ambiguity.
+  - id: hard
+    difficulty: hard
+    description: High-risk inbox with security, billing, ambiguous requests, and stronger penalties.
+  - id: easy_ops
+    difficulty: easy
+    description: Additional easy operational triage scenario.
+  - id: hard_enterprise
+    difficulty: hard
+    description: Enterprise-style hard scenario with stricter workflow expectations.
+
+action_space:
+  type: structured
+  actions:
+    - open_email
+    - classify_email
+    - set_priority
+    - mark_spam
+    - escalate
+    - draft_reply
+    - archive
+    - finish
+
+score_range:
+  min: 0.0
+  max: 1.0
+
+baseline:
+  script: inference.py
+  default_tasks:
+    - easy
+    - medium
+    - hard
+  success_threshold: 0.6
+  baseline_score: 0.682
+  latest_scores:
+    easy: 0.803
+    medium: 0.665
+    hard: 0.577
+
+endpoints:
+  health: GET /health
+  tasks: GET /tasks
+  grader: GET /grader
+  tgrader: GET /tgrader
+  baseline: GET /baseline
+  reset: POST /reset
+  step: POST /step
+  state: GET /state

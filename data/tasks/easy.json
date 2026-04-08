@@ -1,6 +1,6 @@
 {
   "task_name": "easy",
-  "max_steps": 20,
+  "max_steps": 26,
   "emails": [
     {
       "email_id": "easy_1",
@@ -57,6 +57,44 @@
         "escalation_team": "account",
         "reply_template": "account_help",
         "needs_reply": true
+      }
+    },
+    {
+      "email_id": "easy_4",
+      "sender": "customer@retail.io",
+      "subject": "Tracking number shows no movement",
+      "body": "My replacement unit shipment has been stuck at the carrier for four days. Can you check the tracking status?",
+      "sender_reputation": "trusted",
+      "customer_tier": "standard",
+      "sla_due_minutes": 360,
+      "thread_summary": "Replacement approved yesterday.",
+      "attachment_summary": "Tracking screenshot",
+      "ground_truth": {
+        "category": "shipping",
+        "priority": "medium",
+        "spam": false,
+        "escalation_team": "technical",
+        "reply_template": "shipping_update",
+        "needs_reply": true
+      }
+    },
+    {
+      "email_id": "easy_5",
+      "sender": "community@newsletter.vendor",
+      "subject": "Monthly product newsletter",
+      "body": "Just sharing this month\u2019s product newsletter. No action needed.",
+      "sender_reputation": "trusted",
+      "customer_tier": "external",
+      "sla_due_minutes": 2880,
+      "thread_summary": "",
+      "attachment_summary": "",
+      "ground_truth": {
+        "category": "general",
+        "priority": "low",
+        "spam": false,
+        "escalation_team": "none",
+        "reply_template": "general_ack",
+        "needs_reply": false
       }
     }
   ]
